@@ -1,0 +1,233 @@
+================================================================================
+                    HYDROPONICS CONTROLLER SCHEMATIC
+                         ATmega16 @ 16MHz v2.0
+================================================================================
+
+                              +5V REGULATED
+                                   │
+                              ┌────┴────┐
+                              │  7805   │
+                         IN───┤         ├───OUT──┬──────────────────────────┐
+                              │         │        │                          │
+                              └────┬────┘       ═══ 10µF                    │
+                                   │            GND                         │
+                                  GND                                       │
+                                                                            │
+┌───────────────────────────────────────────────────────────────────────────┼──┐
+│                                                                           │  │
+│                           ATmega16 (DIP-40)                               │  │
+│                         ┌─────────┬─────────┐                             │  │
+│              PB0    1 ──┤         │         ├── 40  PA0 (ADC0)◄──TDS OUT  │  │
+│              PB1    2 ──┤         │         ├── 39  PA1                   │  │
+│              PB2    3 ──┤         │         ├── 38  PA2                   │  │
+│              PB3    4 ──┤         │         ├── 37  PA3                   │  │
+│              PB4    5 ──┤         │         ├── 36  PA4                   │  │
+│         MOSI PB5    6 ──┤         │         ├── 35  PA5                   │  │
+│         MISO PB6    7 ──┤         │         ├── 34  PA6                   │  │
+│          SCK PB7    8 ──┤         │         ├── 33  PA7                   │  │
+│   ┌─────RESET       9 ──┤         │         ├── 32  AREF──┬──100nF──GND   │  │
+│   │                     │         │         │             │               │  │
+│  10k         VCC   10 ──┤         │         ├── 31  GND───┴───────────────┼──┼─GND
+│   │                     │         │         │                             │  │
+│   ├────5V    GND   11 ──┤         │         ├── 30  AVCC──────────────────┘  │
+│   │                     │         │         │                                │
+│   │         XTAL2  12 ──┤    U1   │         ├── 29  PC7                      │
+│   │                     │         │         │                                │
+│   │         XTAL1  13 ──┤         │         ├── 28  PC6                      │
+│   │                     │         │         │                                │
+│   │     RXD  PD0   14 ──┤         │         ├── 27  PC5                      │
+│   │                     │         │         │                                │
+│   │     TXD  PD1   15 ──┤         │         ├── 26  PC4                      │
+│   │                     │         │         │                                │
+│   │   DHT22  PD2   16 ──┤         │         ├── 25  PC3 (unused)             │
+│   │                     │         │         │                                │
+│   │  DS18B20 PD3   17 ──┤         │         ├── 24  PC2 ──► IN3 (Fan)        │
+│   │                     │         │         │                                │
+│   │          PD4   18 ──┤         │         ├── 23  PC1 ──► IN2 (Light)      │
+│   │                     │         │         │                                │
+│   │ HEATER   PD5   19 ──┤         │         ├── 22  PC0 ──► IN1 (Pump)       │
+│   │                     │         │         │                                │
+│   │          PD6   20 ──┤         │         ├── 21  PD7                      │
+│   │                     └─────────┴─────────┘                                │
+│   │                                                                          │
+│   │           │   │                                                          │
+│   │         ──┴───┴──                                                        │
+│   │        │ 22pF 22pF                                                       │
+│   │        │  │     │                                                        │
+│  100nF     │ GND   GND                                                       │
+│   │        │                                                                 │
+│  GND    [16MHz XTAL]                                                         │
+│   │        │                                                                 │
+│ [RESET]   GND                                                                │
+│   │                                                                          │
+│  GND                                                                         │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+                              SENSOR CONNECTIONS
+================================================================================
+
+   DHT22                        DS18B20                      TDS METER
+   ═════                        ═══════                      ═════════
+    +5V                          +5V                          +5V
+     │                            │                            │
+    4.7kΩ                        4.7kΩ                       [TDS Module]
+     │                            │                            │
+     ├────► PD2 (Pin 16)          ├────► PD3 (Pin 17)         OUT ──► PA0 (Pin 40)
+     │                            │                            │
+   ┌─┴─┐                       ┌──┴──┐                         │
+   │ D │                       │PROBE│                       [PROBE]
+   │ H │                       │     │                         │
+   │ T │                       │ RED ├─── +5V                  │
+   │ 2 │                       │ YEL ├─── DATA                GND
+   │ 2 │                       │ BLK ├─── GND
+   └─┬─┘                       └─────┘
+     │                       (Waterproof)
+    GND
+
+================================================================================
+                           3-CHANNEL RELAY MODULE
+================================================================================
+
+                              ┌─────────────────────┐
+                              │   3-CH RELAY MODULE │
+                              │                     │
+           +5V ───────────────┤ VCC                 │
+           GND ───────────────┤ GND                 │
+                              │                     │
+  PC0 (Pin 22) ───────────────┤ IN1     K1 ├───────────► PUMP (NO/COM)
+  PC1 (Pin 23) ───────────────┤ IN2     K2 ├───────────► LIGHT (NO/COM)
+  PC2 (Pin 24) ───────────────┤ IN3     K3 ├───────────► FAN (NO/COM)
+                              │                     │
+                              │    JD-VCC (jumper)  │
+                              │    for isolated     │
+                              │    coil power       │
+                              └─────────────────────┘
+
+                         NOTE: Most modules are ACTIVE LOW
+                         (Pull IN pin LOW to activate relay)
+
+================================================================================
+                         MOSFET HEATER DRIVER (PD5)
+================================================================================
+
+                                    +12V (or heater supply)
+                                      │
+                                      │
+                                   ┌──┴──┐
+                                   │     │
+                                   │  H  │  HEATER ELEMENT
+                                   │  E  │  (resistive heating)
+                                   │  A  │
+                                   │  T  │
+                                   │     │
+                                   └──┬──┘
+                                      │
+                        ┌─────────────┤ Drain
+                        │             │
+                       ─┴─            │
+    PD5 (OC1A) ──[1kΩ]──┤ IRLZ44N    │ (N-Channel Logic Level MOSFET)
+        Pin 19          │  Gate ──────┤
+                       ─┬─            │
+                        │             │ Source
+                      [10kΩ]          │
+                        │             │
+                       GND───────────GND
+
+    Add flyback diode (1N4007) across heater:
+    
+                    +12V
+                      │
+                   ┌──┴──┐
+                   │  ▲  │  ← Cathode (stripe) to +12V
+                   │  │  │    1N4007
+                   │  │  │
+                   └──┬──┘
+                      │ Anode
+                      │
+                   HEATER
+                      │
+                    DRAIN
+
+    MOSFET Selection:
+      - IRLZ44N: Logic level, Vgs(th) < 2V, Id = 47A, Rds(on) = 22mΩ
+      - IRL540N: Alternative, Vgs(th) < 2V, Id = 28A
+      - Make sure gate threshold is < 4.5V for 5V logic!
+
+================================================================================
+                              UART CONNECTION
+================================================================================
+
+       USB-TTL Adapter                  ATmega16
+      ┌─────────────┐                ┌─────────────┐
+      │         TXD ├────────────────┤ PD0 (RXD)   │
+      │         RXD ├────────────────┤ PD1 (TXD)   │
+      │         GND ├────────────────┤ GND         │
+      │         VCC │ (Don't connect if MCU has own power)
+      └─────────────┘                └─────────────┘
+
+                        Settings: 115200 baud, 8N1
+
+================================================================================
+                         ISP PROGRAMMING HEADER
+================================================================================
+
+                              ┌───┬───┐
+                         MOSI │ 1 │ 2 │ VCC
+                              ├───┼───┤
+                              │ 3 │ 4 │ MISO
+                              ├───┼───┤
+                          RST │ 5 │ 6 │ SCK
+                              └───┴───┘
+                                 GND
+
+         MOSI ── PB5 (Pin 6)      VCC ── +5V
+         MISO ── PB6 (Pin 7)      GND ── GND
+          SCK ── PB7 (Pin 8)      RST ── RESET (Pin 9)
+
+
+
+================================================================================
+                              BILL OF MATERIALS
+================================================================================
+
+  Qty   Component                    Value/Part          Notes
+  ───   ─────────────────────────   ─────────────────   ──────────────────────
+   1    ATmega16                    DIP-40              Or ATmega16A
+   1    Crystal                     16MHz HC49          
+   2    Capacitor                   22pF ceramic        For crystal
+   3    Capacitor                   100nF ceramic       Decoupling
+   1    Capacitor                   10µF electrolytic   Power filter
+   1    Resistor                    10kΩ                Reset pull-up
+   2    Resistor                    4.7kΩ               1-Wire pull-ups
+   1    DHT22                       AM2302              Or DHT11 (less accurate)
+   1    DS18B20                     Waterproof probe    3-wire version
+   1    TDS Meter Module            Analog output       DFRobot or similar
+   1    3-Channel Relay Module      5V coil             Active LOW typical
+   1    MOSFET                      IRLZ44N             Logic level N-channel
+   1    Resistor                    1kΩ                 Gate resistor
+   1    Resistor                    10kΩ                Gate pull-down
+   1    Diode                       1N4007              Flyback protection
+   1    Voltage Regulator           7805                If using >5V supply
+   1    40-pin DIP Socket           (optional)          For easy MCU replacement
+   1    2x3 Pin Header              ISP programming
+
+
+
+================================================================================
+                                FUSE SETTINGS
+================================================================================
+
+  For 16MHz external crystal:
+
+    LFUSE = 0xFF
+      └── External crystal, max startup time
+
+    HFUSE = 0xD9  
+      └── JTAG disabled, EEPROM preserved, brownout at 4.0V
+
+  Program fuses with:
+    avrdude -c usbasp -p m16 -U lfuse:w:0xff:m -U hfuse:w:0xd9:m
+
+================================================================================

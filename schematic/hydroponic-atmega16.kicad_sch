@@ -1,0 +1,83 @@
+(kicad_sch (version 20230121) (generator eeschema)
+
+  (uuid e6e8e8e8-1111-2222-3333-444444444444)
+
+  (paper "A4")
+
+  (title_block
+    (title "Hydroponics Controller")
+    (date "2026-03-04")
+    (rev "2.0")
+    (comment 1 "ATmega16 @ 16MHz")
+    (comment 2 "DHT22 + DS18B20 + TDS + 4ch Relay")
+  )
+
+  (lib_symbols
+  )
+
+  (text "HYDROPONICS CONTROLLER - ATmega16\n\nSee README.md for full pinout and wiring notes."
+    (at 25.4 25.4 0)
+    (effects (font (size 2.54 2.54)) (justify left))
+  )
+
+  (text "MCU: ATmega16 DIP-40\n===================\nPin 1  - PB0\nPin 2  - PB1  \nPin 3  - PB2\nPin 4  - PB3\nPin 5  - PB4\nPin 6  - PB5\nPin 7  - PB6\nPin 8  - PB7\nPin 9  - RESET (10k to VCC)\nPin 10 - VCC (5V)\nPin 11 - GND\nPin 12 - XTAL2\nPin 13 - XTAL1\nPin 14 - PD0 (RXD)\nPin 15 - PD1 (TXD)  \nPin 16 - PD2 (DHT22)\nPin 17 - PD3 (DS18B20)\nPin 18 - PD4\nPin 19 - PD5 (OC1A - PWM Heater)\nPin 20 - PD6\nPin 21 - PD7\nPin 22 - PC0 (Relay K1 - Pump)\nPin 23 - PC1 (Relay K2 - Light)\nPin 24 - PC2 (Relay K3 - Fan)\nPin 25 - PC3 (Relay K4 - Heater)\nPin 26 - PC4\nPin 27 - PC5\nPin 28 - PC6\nPin 29 - PC7\nPin 30 - AVCC (5V)\nPin 31 - GND\nPin 32 - AREF (5V or 100nF to GND)\nPin 33 - PA7\nPin 34 - PA6\nPin 35 - PA5\nPin 36 - PA4\nPin 37 - PA3\nPin 38 - PA2\nPin 39 - PA1\nPin 40 - PA0 (ADC0 - TDS)"
+    (at 25.4 50.8 0)
+    (effects (font (size 1.524 1.524)) (justify left))
+  )
+
+  (text "POWER SUPPLY\n============\n+5V regulated supply\n100nF decoupling caps near VCC pins\n10uF bulk cap on supply input"
+    (at 152.4 25.4 0)
+    (effects (font (size 1.524 1.524)) (justify left))
+  )
+
+  (text "CRYSTAL: 16MHz\n==============\nXTAL1 (Pin 13) ----[16MHz]---- XTAL2 (Pin 12)\n                    |    |\n                  22pF  22pF\n                    |    |\n                   GND  GND"
+    (at 152.4 60.96 0)
+    (effects (font (size 1.524 1.524)) (justify left))
+  )
+
+  (text "DHT22 (PD2)\n===========\n   +5V\n    |\n   4.7k\n    |\nPD2----DATA\n    |\n   NC\n    |\n   GND\n\nPins: 1=VCC, 2=DATA, 3=NC, 4=GND"
+    (at 25.4 170.18 0)
+    (effects (font (size 1.524 1.524)) (justify left))
+  )
+
+  (text "DS18B20 (PD3)\n=============\n   +5V\n    |\n   4.7k\n    |\nPD3----DATA (Yellow)\n       VCC  (Red) ---- +5V\n       GND  (Black) -- GND\n\nWaterproof probe version"
+    (at 76.2 170.18 0)
+    (effects (font (size 1.524 1.524)) (justify left))
+  )
+
+  (text "TDS METER (PA0)\n===============\nTDS Module:\n  VCC ---- +5V\n  GND ---- GND\n  OUT ---- PA0 (ADC0)\n\nProbe connects to module\nAnalog output 0-2.3V typical"
+    (at 139.7 170.18 0)
+    (effects (font (size 1.524 1.524)) (justify left))
+  )
+
+  (text "4-CHANNEL RELAY MODULE\n======================\nModule Pins:\n  VCC ---- +5V\n  GND ---- GND\n  IN1 ---- PC0 (Pump)\n  IN2 ---- PC1 (Light)\n  IN3 ---- PC2 (Fan)\n  IN4 ---- PC3 (Heater)\n\nNote: Most modules are ACTIVE LOW\nJD-VCC jumper for isolated coil power\n\nRelay Contacts:\n  K1: Water pump (120V/240V AC or 12V DC)\n  K2: Grow light\n  K3: Exhaust fan\n  K4: Water heater"
+    (at 25.4 220.98 0)
+    (effects (font (size 1.524 1.524)) (justify left))
+  )
+
+  (text "UART / USB-TTL\n==============\nUSB-TTL Adapter:\n  TXD ---- PD0 (RXD, Pin 14)\n  RXD ---- PD1 (TXD, Pin 15)\n  GND ---- GND\n  (Don't connect VCC if MCU has own supply)\n\n115200 baud, 8N1"
+    (at 139.7 220.98 0)
+    (effects (font (size 1.524 1.524)) (justify left))
+  )
+
+  (text "ISP PROGRAMMING HEADER\n======================\n     MOSI (PB5) ---- Pin 1\n          MISO (PB6) ---- Pin 2  \n           SCK (PB7) ---- Pin 3\n         RESET ---- Pin 4\n           VCC ---- Pin 5\n           GND ---- Pin 6\n\n2x3 pin header for USBasp/USBtinyISP"
+    (at 25.4 279.4 0)
+    (effects (font (size 1.524 1.524)) (justify left))
+  )
+
+  (text "PWM HEATER OUTPUT (PD5)\n=======================\nFor PID-controlled heating:\n\nPD5 (OC1A) ----[1k]----+---- MOSFET Gate\n                       |\n                      10k\n                       |\n                      GND\n\nMOSFET: IRLZ44N or similar logic-level\nHeater on Drain, Source to GND\nFlyback diode across heater if inductive"
+    (at 139.7 279.4 0)
+    (effects (font (size 1.524 1.524)) (justify left))
+  )
+
+  (text "DECOUPLING CAPS\n===============\nPlace 100nF ceramic caps close to:\n- Pin 10 (VCC) to Pin 11 (GND)\n- Pin 30 (AVCC) to Pin 31 (GND)\n- Pin 32 (AREF) to GND\n\n10uF electrolytic on power input"
+    (at 152.4 88.9 0)
+    (effects (font (size 1.524 1.524)) (justify left))
+  )
+
+  (text "RESET CIRCUIT\n=============\nPin 9 (RESET):\n  +5V\n   |\n  10k\n   |\n  RESET----[100nF]----GND\n   |\n  [Tactile Switch]\n   |\n  GND"
+    (at 152.4 127 0)
+    (effects (font (size 1.524 1.524)) (justify left))
+  )
+
+)
